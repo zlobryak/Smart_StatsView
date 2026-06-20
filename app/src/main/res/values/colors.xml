@@ -9,5 +9,6 @@
         <item>@color/colorAccent</item>
         <item>#FFDE03</item>
         <item>#FF0266</item>
+        <item name="gray">0xFFCCCCCC</item>
     </array>
 </resources>

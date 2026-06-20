@@ -2,6 +2,7 @@ package ru.netology.nmedia.ui
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PointF
 import android.graphics.RectF
@@ -40,7 +41,7 @@ class StatsView @JvmOverloads constructor(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = lineWidth
-        strokeCap = Paint.Cap.BUTT
+        strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -75,15 +76,28 @@ class StatsView @JvmOverloads constructor(
             return
         }
 
+        //Сохраним цвет первого сегмента
+        val firstColor = colors.getOrNull(0) ?: randomColor()
+
         var startFrom = -90F
         for ((index, datum) in data.withIndex()) {
-            val fraction = datum / totalSum
+            val fraction = datum / MAX_VALUE
             paint.color = colors.getOrNull(index) ?: randomColor()
-                val angle = 360F * fraction
+            val angle = 360F * fraction
 
-                canvas.drawArc(oval, startFrom, angle, false, paint)
-                startFrom += angle
+            canvas.drawArc(oval, startFrom, angle, false, paint)
+            startFrom += angle
         }
+        //Если есть незаполненное место, дорисуем серым
+        if (totalSum < MAX_VALUE) {
+            val emptyAngle = ((MAX_VALUE - totalSum) / MAX_VALUE) * 360F
+            paint.color = Color.LTGRAY// или любой другой цвет фона
+            canvas.drawArc(oval, startFrom, emptyAngle, false, paint)
+        }
+
+        //Дорисуем точку в конце, чтобы исправить недочет отрисовки (последний элемент при отрисовке накладывался на первый)
+        paint.color = firstColor
+        canvas.drawArc(oval, -90F, 0.1F, false, paint)
 
         canvas.drawText(
             "%.2f%%".format((totalSum / MAX_VALUE) * 100),
